@@ -8,13 +8,15 @@ export default async function MenuPage({
     query?: string;
     category?: string;
     availability?: string;
+    sortBy?: string;
   };
 }) {
   const query = searchParams?.query || '';
   const category = searchParams?.category;
   const availability = searchParams?.availability === 'true' ? true : searchParams?.availability === 'false' ? false : undefined;
+  const sortBy = searchParams?.sortBy;
 
-  const menuItems = await getMenuItems({ query, category, availability });
+  const menuItems = await getMenuItems({ query, category, availability, sortBy });
 
   return (
     <div className="p-4 md:p-8">

@@ -66,7 +66,7 @@ export default function MenuTable({ initialMenuItems }: { initialMenuItems: Menu
     replace(`${pathname}?${params.toString()}`);
   }, [debouncedSearchTerm, pathname, replace, searchParams]);
 
-  const handleFilterChange = (type: 'category' | 'availability', value: string) => {
+  const handleFilterChange = (type: 'category' | 'availability' | 'sortBy', value: string) => {
     const params = new URLSearchParams(searchParams);
     if (value && value !== 'all') {
       params.set(type, value);
@@ -113,7 +113,7 @@ export default function MenuTable({ initialMenuItems }: { initialMenuItems: Menu
             defaultValue={searchParams.get('query')?.toString()}
           />
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Select onValueChange={(value) => handleFilterChange('category', value)} defaultValue={searchParams.get('category') || 'all'}>
             <SelectTrigger className="w-full md:w-[160px]">
               <SelectValue placeholder="Filter by Category" />
@@ -135,6 +135,18 @@ export default function MenuTable({ initialMenuItems }: { initialMenuItems: Menu
               <SelectItem value="all">All Statuses</SelectItem>
               <SelectItem value="true">Available</SelectItem>
               <SelectItem value="false">Unavailable</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select onValueChange={(value) => handleFilterChange('sortBy', value)} defaultValue={searchParams.get('sortBy') || 'name-asc'}>
+            <SelectTrigger className="w-full md:w-[180px]">
+              <SelectValue placeholder="Sort by" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="name-asc">Name (A-Z)</SelectItem>
+              <SelectItem value="name-desc">Name (Z-A)</SelectItem>
+              <SelectItem value="price-asc">Price (Low to High)</SelectItem>
+              <SelectItem value="price-desc">Price (High to Low)</SelectItem>
+              <SelectItem value="updatedAt-desc">Recently Updated</SelectItem>
             </SelectContent>
           </Select>
           <Button>

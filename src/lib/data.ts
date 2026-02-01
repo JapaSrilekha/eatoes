@@ -67,7 +67,7 @@ export const orders: Order[] = ordersData.map((order, index) => ({
 
 // --- SIMULATED API/DB CALLS ---
 
-export async function getMenuItems(filters: { category?: string; availability?: boolean; query?: string }): Promise<MenuItem[]> {
+export async function getMenuItems(filters: { category?: string; availability?: boolean; query?: string; sortBy?: string }): Promise<MenuItem[]> {
   // Simulate network delay
   await new Promise(resolve => setTimeout(resolve, 300));
 
@@ -89,7 +89,43 @@ export async function getMenuItems(filters: { category?: string; availability?: 
     );
   }
 
-  return filteredItems;
+  // Create a mutable copy for sorting
+  const sortableItems = [...filteredItems];
+
+  // Sorting logic
+  const sortBy = filters.sortBy || 'name-asc'; // Default sort
+  const [key, order] = sortBy.split('-');
+
+  sortableItems.sort((a, b) => {
+    let valA, valB;
+
+    switch (key) {
+      case 'name':
+        valA = a.name.toLowerCase();
+        valB = b.name.toLowerCase();
+        break;
+      case 'price':
+        valA = a.price;
+        valB = b.price;
+        break;
+      case 'updatedAt':
+        valA = a.updatedAt.getTime();
+        valB = b.updatedAt.getTime();
+        break;
+      default:
+        return 0;
+    }
+
+    if (valA < valB) {
+      return order === 'asc' ? -1 : 1;
+    }
+    if (valA > valB) {
+      return order === 'asc' ? 1 : -1;
+    }
+    return 0;
+  });
+
+  return sortableItems;
 }
 
 export async function getOrders(filters: { status?: string }): Promise<Order[]> {
