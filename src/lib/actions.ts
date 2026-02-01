@@ -1,8 +1,8 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { menuItems } from './data';
-import type { Order, OrderStatus } from './definitions';
+import { menuItems, orders } from './data';
+import type { Order, OrderStatus, OrderItem } from './definitions';
 
 // Simulate a database update with a random chance of failure
 export async function updateMenuItemAvailability(
@@ -47,4 +47,37 @@ export async function updateOrderStatus(
 
   revalidatePath('/orders');
   return { success: true, message: 'Order status updated.' };
+}
+
+export async function createOrder(
+  newOrderData: { customerName: string; tableNumber: number; items: OrderItem[]; totalAmount: number; }
+): Promise<{ success: boolean; message?: string }> {
+  try {
+    // Simulate network delay
+    await new Promise((resolve) => setTimeout(resolve, 500));
+
+    const newOrder: Order = {
+      id: `order_${Date.now()}`,
+      orderNumber: (orders.length + 1001).toString(),
+      status: 'Pending',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      customerName: newOrderData.customerName,
+      tableNumber: newOrderData.tableNumber,
+      items: newOrderData.items,
+      totalAmount: newOrderData.totalAmount,
+    };
+
+    // In a real app, you would save this to your database.
+    // For our mock data, we'll add it to the array.
+    orders.unshift(newOrder);
+
+    revalidatePath('/orders');
+    revalidatePath('/'); // For dashboard stats
+
+    return { success: true };
+  } catch (error) {
+    console.error('Failed to create order:', error);
+    return { success: false, message: 'An internal error occurred while creating the order.' };
+  }
 }
