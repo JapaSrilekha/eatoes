@@ -7,17 +7,26 @@ import {
   CartesianGrid,
   XAxis,
   YAxis,
-  Tooltip,
-  ResponsiveContainer,
 } from 'recharts';
 import { getTopSellingItems } from '@/lib/data';
-import { Card, CardContent } from '@/components/ui/card';
-import { ChartTooltipContent } from '@/components/ui/chart';
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from '@/components/ui/chart';
 
 type TopSeller = {
   name: string;
   totalQty: number;
 };
+
+const chartConfig = {
+  totalQty: {
+    label: 'Total Sold',
+    color: 'hsl(var(--primary))',
+  },
+} satisfies ChartConfig;
 
 export default function TopSellersChart() {
   const [data, setData] = React.useState<TopSeller[]>([]);
@@ -38,9 +47,8 @@ export default function TopSellersChart() {
   }
 
   return (
-    <div className="h-[350px] w-full">
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
+    <ChartContainer config={chartConfig} className="h-[350px] w-full">
+        <BarChart accessibilityLayer data={data} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" vertical={false} />
           <XAxis
             dataKey="name"
@@ -57,13 +65,12 @@ export default function TopSellersChart() {
             fontSize={12}
             allowDecimals={false}
           />
-          <Tooltip
+          <ChartTooltip
             cursor={{ fill: 'hsl(var(--muted))' }}
             content={<ChartTooltipContent indicator="dot" />}
           />
-          <Bar dataKey="totalQty" name="Total Sold" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+          <Bar dataKey="totalQty" fill="var(--color-totalQty)" radius={[4, 4, 0, 0]} />
         </BarChart>
-      </ResponsiveContainer>
-    </div>
+    </ChartContainer>
   );
 }
